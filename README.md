@@ -18,7 +18,7 @@ Can a deep neural network trained on real-time labor market and macroeconomic in
 | Collect FRED data (Fed funds rate, CPI, initial jobless claims, consumer sentiment) | Done |
 | Collect Indeed Hiring Lab job postings index | Done |
 | Naive and ARIMA(1,1,1) baselines | Done |
-| Extend data back to 1995 so it covers the 2001, 2008 and 2020 recessions | Planned |
+| Extend data back to 1995 so it covers the 2001, 2008 and 2020 recessions | Done |
 | Convert daily and weekly series to monthly values | Planned |
 | Deep neural network nowcaster (MLP, LSTM, LSTNet) compared with the baselines | Planned |
 
