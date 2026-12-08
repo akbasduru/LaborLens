@@ -6,13 +6,15 @@ Input : data/raw/unemployment_2015_2026.csv, produced by your BLS fetch script
 Method: one-step-ahead naive forecasts. The forecast for month t is simply the
         last published value before t. Nothing is fitted or tuned.
         Uses the same data, test windows and scoring as arima_baseline.py.
-Output: results/naive_baseline_scores.csv, naive_baseline_forecasts.csv,
+Output: results/ (or the folder given by --out, e.g. --out results/demo):
+        naive_baseline_scores.csv, naive_baseline_forecasts.csv,
         naive_baseline_plot.png (RMSE / MAE per test window, plus the primary window)
 
 Run:  uv run python src/naive_baseline.py   (from the project root)
 Needs: uv pip install -r requirements.txt
 """
 
+import argparse
 from pathlib import Path
 
 import matplotlib
@@ -28,9 +30,8 @@ import pandas as pd
 # Project root = the closest folder (this one or a parent) that contains a "data" folder
 HERE = Path(__file__).resolve().parent
 ROOT = next((p for p in [HERE, *HERE.parents] if (p / "data").is_dir()), HERE)
+OUT_DIR = ROOT / "results"         # changed by --out when run as a script
 CSV_PATH = ROOT / "data" / "raw" / "unemployment_2015_2026.csv"
-OUT_DIR = ROOT / "results"
-OUT_DIR.mkdir(exist_ok=True)
 
 SERIES_ID = "LNS14000000"          # BLS unemployment rate (seasonally adjusted)
 
@@ -132,5 +133,17 @@ def main():
               f"naive_baseline_plot.png to {OUT_DIR}")
 
 
+def out_dir(argv=None):
+    """Folder for this run's files: results/ unless --out names another one."""
+    p = argparse.ArgumentParser()
+    p.add_argument("--out", default="results",
+                   help="folder for the output files, relative to the project root "
+                        "(default: results). Use e.g. --out results/demo to keep old results.")
+    d = ROOT / p.parse_args(argv).out
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
 if __name__ == "__main__":
+    OUT_DIR = out_dir()
     main()

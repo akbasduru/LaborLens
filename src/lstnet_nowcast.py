@@ -9,6 +9,7 @@ Method: expanding window. At every scored month the model and the scaling are
 Tuning: --tune compares the CANDIDATES below on development months that all end
         before the 36-month test window. Never pick settings from test scores.
 Output: results/lstnet_scores.csv, results/lstnet_forecasts.csv
+        (or in the folder given by --out, e.g. --out results/demo)
 
 Run:  python src/lstnet_nowcast.py --tune     (development months only)
       python src/lstnet_nowcast.py            (test windows)
@@ -179,6 +180,9 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--tune", action="store_true")
     p.add_argument("--stress", action="store_true")
+    p.add_argument("--out", default="results",
+                   help="folder for the output files, relative to the project root "
+                        "(default: results). Use e.g. --out results/demo to keep old results.")
     args = p.parse_args()
     torch.set_num_threads(1)
     data = build()
@@ -198,8 +202,8 @@ def main():
                               for k in TEST_SIZES])
         stem = "lstnet"
     print(table.to_string(index=False, float_format=lambda v: f"{v:.3f}"))
-    out = ROOT / "results"
-    out.mkdir(exist_ok=True)
+    out = ROOT / args.out
+    out.mkdir(parents=True, exist_ok=True)
     table.to_csv(out / f"{stem}_scores.csv", index=False)
     res.to_csv(out / f"{stem}_forecasts.csv")
     print(f"Saved {stem}_scores.csv and {stem}_forecasts.csv to {out}")

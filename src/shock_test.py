@@ -14,8 +14,11 @@ chosen on 2012-2019 and 2022-2023, so the settings (not the fitted weights) are
 hindsight for these shocks. Do not tune on these scores.
 
 Output: results/shock_scores.csv, results/shock_forecasts.csv
+        (or in the folder given by --out, e.g. --out results/demo)
 Run:    python src/shock_test.py
 """
+import argparse
+
 import numpy as np
 import pandas as pd
 import torch
@@ -45,6 +48,11 @@ def arima_forecasts(y, rows, frozen):
 
 
 def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--out", default="results",
+                   help="folder for the output files, relative to the project root "
+                        "(default: results). Use e.g. --out results/demo to keep old results.")
+    args = p.parse_args()
     torch.set_num_threads(1)
     features, actual, last_pub = build()
     y = actual.asfreq("MS")
@@ -80,7 +88,8 @@ def main():
 
     table = pd.DataFrame(scores)
     print(table.to_string(index=False, float_format=lambda v: f"{v:.3f}"))
-    out = ROOT / "results"
+    out = ROOT / args.out
+    out.mkdir(parents=True, exist_ok=True)
     table.to_csv(out / "shock_scores.csv", index=False)
     pd.concat(forecasts).to_csv(out / "shock_forecasts.csv")
     print(f"Saved shock_scores.csv and shock_forecasts.csv to {out}")

@@ -5,7 +5,8 @@ Input : data/raw/unemployment_2015_2026.csv, produced by src/unemployment_fetch.
         (columns: series_id, date, year, period, period_name, value)
 Method: expanding-window, one-step-ahead ARIMA forecasts. At every test month the
         model is refit on all earlier months only, then predicts that month.
-Output: results/arima_baseline_scores.csv, arima_baseline_forecasts.csv,
+Output: results/ (or the folder given by --out, e.g. --out results/demo):
+        arima_baseline_scores.csv, arima_baseline_forecasts.csv,
         arima_baseline_plot.png (RMSE / MAE per test window, plus the primary window)
 
 Run:  uv run python src/arima_baseline.py   (from the project root)
@@ -17,6 +18,7 @@ import warnings
 import matplotlib
 
 matplotlib.use("Agg")  # save plots to file, no window needed
+import argparse
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -30,9 +32,8 @@ from statsmodels.tsa.stattools import adfuller
 # ----------------------------------------------------------------------------
 HERE = Path(__file__).resolve().parent
 ROOT = next((p for p in [HERE, *HERE.parents] if (p / "data").is_dir()), HERE)
+OUT_DIR = ROOT / "results"         # changed by --out when run as a script
 CSV_PATH = ROOT / "data" / "raw" / "unemployment_2015_2026.csv"
-OUT_DIR = ROOT / "results"
-OUT_DIR.mkdir(exist_ok=True)
 
 SERIES_ID = "LNS14000000"          # BLS unemployment rate (seasonally adjusted)
 
@@ -176,5 +177,17 @@ def main():
         print(f"\nSaved arima_baseline_scores.csv, arima_baseline_forecasts.csv, "
                 f"arima_baseline_plot.png to {OUT_DIR}")
 
+def out_dir(argv=None):
+    """Folder for this run's files: results/ unless --out names another one."""
+    p = argparse.ArgumentParser()
+    p.add_argument("--out", default="results",
+                   help="folder for the output files, relative to the project root "
+                        "(default: results). Use e.g. --out results/demo to keep old results.")
+    d = ROOT / p.parse_args(argv).out
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
 if __name__ == "__main__":
+    OUT_DIR = out_dir()
     main()
